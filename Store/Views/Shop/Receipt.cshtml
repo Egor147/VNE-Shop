@@ -1,0 +1,17 @@
+@model Order
+@{ViewData["Title"]="Заказ №"+Model.Number;}
+<h1>@ViewData["Title"]</h1>
+<section class="panel narrow">
+<h2>@Model.Label</h2>
+<p>Режим Demo · без реального списания</p>
+@foreach(var line in Model.Lines){<p>@line.Title · @line.Size × @line.Qty — @Money(line.UnitPrice*line.Qty)</p>}
+<h2>Итого @Money(Model.Total)</h2>
+@if(Model.Status==Stage.Pending){
+<p>Через 30 минут неоплаченный заказ будет отменён.</p>
+<form method="post" class="actions" asp-antiforgery="true">
+<button name="actionName" value="success">Сымитировать оплату</button>
+<button class="light" name="actionName" value="cancel">Отменить заказ</button>
+</form>}
+@if(Model.MemberId==null){<p>Гостевой заказ доступен до конца сессии. Сохраните номер заказа.</p>}
+<a href="/#catalog">← К одежде</a>
+</section>

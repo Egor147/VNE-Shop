@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 810">
+  <defs>
+    <linearGradient id="fabric" x2="1" y2=".24">
+      <stop stop-color="#16171c"/><stop offset=".23" stop-color="#35363c"/><stop offset=".32" stop-color="#17181a"/><stop offset=".62" stop-color="#292a30"/><stop offset=".83" stop-color="#111217"/><stop offset="1" stop-color="#34373d"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" width="160%" height="160%"><feDropShadow dx="3" dy="13" stdDeviation="13" flood-opacity=".24"/></filter>
+  </defs>
+  <rect x="-200" y="-200" width="1000" height="1300" fill="#e1e6eb"/>
+  <g filter="url(#shadow)">
+    <path d="M233 134Q300 154 367 134L477 181L584 363L495 411L461 346L474 676Q300 699 126 676L139 346L105 411L16 363L123 181Z" fill="url(#fabric)"/>
+    <path d="M233 134Q300 165 367 134Q300 253 233 134" fill="#0c0d0f"/>
+    <path d="M226 137Q300 274 374 137M123 181Q162 276 139 346M477 181Q438 276 461 346M126 661Q300 684 474 661M23 350L111 399M577 350L489 399" fill="none" stroke="#53545a" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <path d="M139 346L204 462L149 382M461 345L413 514L462 382M134 659L206 530L160 662" fill="#070910" opacity=".29"/>
+    <g transform="translate(164 300) scale(1.24)"><path fill="none" stroke="#d7eaff" stroke-width="14" d="M12 12L37 86L62 12M84 93V14L132 86V7M207 14H158V86H207M158 50H199"/></g>
+  </g>
+  <text x="300" y="753" text-anchor="middle" font-family="Arial" letter-spacing="4" font-size="14" fill="#233750">02 / BACK</text>
+</svg>

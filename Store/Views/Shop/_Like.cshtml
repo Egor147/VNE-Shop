@@ -1,0 +1,6 @@
+@model Product
+@{ bool on = ((List<int>)ViewBag.Liked).Contains(Model.Id); }
+<form class="like" action="/like" method="post" asp-antiforgery="true">
+<input type="hidden" name="id" value="@Model.Id"><input type="hidden" name="back" value="@(Context.Request.Path == "/" ? $"/#item-{Model.Id}" : Context.Request.Path.Value)">
+<button aria-label="@(on?"Убрать из избранного":"В избранное")" aria-pressed="@(on?"true":"false")"><svg><use href="#heart"/></svg></button>
+</form>

@@ -1,0 +1,91 @@
+@model AdminPage
+@{ ViewData["Title"] = "Управление магазином"; }
+<section class="admin workspace">
+    <div class="admin-heading">
+        <h1>Управление</h1>
+        @if (Model.Products != null)
+        {
+            <a class="btn" href="/admin/product/0">＋ Добавить товар</a>
+        }
+    </div>
+    <div class="admin-tabs" aria-label="Разделы управления">
+        @foreach (var tab in new[] { ("products", "Товары"), ("orders", "Заказы"), ("users", "Пользователи") })
+        {
+            <a href="/admin?section=@tab.Item1" aria-current="@(Model.Section == tab.Item1 ? "page" : null)">@tab.Item2</a>
+        }
+    </div>
+    @if (Model.Products is { } products)
+    {
+        <div class="product-list">
+        @foreach (var product in products)
+        {
+            <article id="product-@product.Id" class="panel product-row">
+                <img src="@product.Photos[0]" alt="" loading="lazy">
+                <div>
+                    <span class="visibility">@(product.Active ? "В каталоге" : "Скрыт")</span>
+                    <h2>@product.Title</h2>
+                    <div class="stock-list">
+                        @foreach (var level in product.Inventory)
+                        {
+                            <span class="@(level.Quantity == 0 ? "sold" : null)">@level.Size · @level.Quantity</span>
+                        }
+                    </div>
+                </div>
+                <div class="admin-price">
+                    <strong>@Money(product.Cost)</strong>
+                    @if (product.Discount > 0) { <div><del>@Money(product.Price)</del> −@product.Discount%</div> }
+                </div>
+                <a class="btn light" href="/admin/product/@product.Id" aria-label="Изменить @product.Title">Изменить</a>
+            </article>
+        }
+        </div>
+    }
+    @if (Model.Orders is { } orders)
+    {
+        <div class="panel">
+            <h2>Заказы · @orders.Count</h2>
+            <p>Оплаченные заказы Demo — @Money(orders.Where(o => o.Status is not (Stage.Pending or Stage.Cancelled)).Sum(o => o.Total))</p>
+            @foreach (var order in orders)
+            {
+                <details>
+                    <summary>@order.Created.ToString("dd.MM.yy") · №@order.Number · @order.Label · @Money(order.Total)</summary>
+                    <p>@order.Contact.Name · @order.Contact.Phone · @order.Contact.Email</p>
+                    <p>@order.Contact.Address · @order.Contact.Comment</p>
+                    @foreach (var line in order.Lines)
+                    {
+                        <p>@line.Title · @line.Size × @line.Qty</p>
+                    }
+                    @if (order.Status is not (Stage.Delivered or Stage.Cancelled))
+                    {
+                        <form action="/admin/status" method="post" asp-antiforgery="true">
+                            <input type="hidden" name="current" value="@order.Status">
+                            <button name="id" value="@order.Id">@(order.Status switch
+                            {
+                                Stage.Pending => "Отменить",
+                                Stage.Paid => "В обработку",
+                                Stage.Processing => "Отправлен",
+                                _ => "Доставлен"
+                            })</button>
+                        </form>
+                    }
+                </details>
+            }
+        </div>
+    }
+    @if (Model.Users is { } users)
+    {
+        <div class="panel">
+            <h2>Пользователи · @users.Count</h2>
+            @foreach (var account in users)
+            {
+                <form class="actions" action="/admin/role" method="post" asp-antiforgery="true">
+                    @account.Email · @(account.Admin ? "Администратор" : "Покупатель")
+                    @if (account.Id.ToString() != User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+                    {
+                        <button name="id" value="@account.Id">@(account.Admin ? "Снять права" : "Назначить администратором")</button>
+                    }
+                </form>
+            }
+        </div>
+    }
+</section>

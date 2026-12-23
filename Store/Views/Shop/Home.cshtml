@@ -1,0 +1,15 @@
+@model List<Product>
+@{ ViewData["Title"]="Магазин одежды"; }
+<section class="hero">
+<h1><a href="#catalog"><img src="/logo.svg" alt="ВНЕ — перейти к коллекции"></a></h1>
+</section>
+<section class="landing" id="catalog">
+<h2>Одежда</h2>
+<partial name="Catalog" model="Model"/>
+</section>
+<section class="landing" id="faq">
+<partial name="Faq"/>
+</section>
+<section class="landing" id="contacts">
+<partial name="Contacts"/>
+</section>

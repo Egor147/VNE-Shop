@@ -1,0 +1,12 @@
+@{ViewData["Title"]="Личный кабинет";}
+<h1>Личный кабинет</h1>
+<div class="split">
+@foreach(var signup in new[]{false,true}){
+<form class="stack panel" method="post" action="/account" asp-antiforgery="true">
+<h2>@(signup?"Регистрация":"Вход")</h2>
+@if(signup){<label>Имя<input name="name" required maxlength="100" autocomplete="name"></label>}
+<label>Почта<input name="email" required type="email" maxlength="200" autocomplete="email"></label>
+<label>Пароль<input name="password" type="password" required minlength="10" maxlength="128" placeholder="От 10 символов" autocomplete="@(signup?"new-password":"current-password")"></label>
+<button name="register" value="@(signup?"true":"false")">@(signup?"Зарегистрироваться":"Войти")</button>
+</form>}
+</div>

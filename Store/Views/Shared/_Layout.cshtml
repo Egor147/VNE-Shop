@@ -1,0 +1,37 @@
+@inject ShoppingCart Cart
+@{
+    var path = Context.Request.Path.Value;
+    var count = Cart.Count;
+}
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@ViewData["Title"] — ВНЕ</title>
+<link rel="stylesheet" href="/store.css" asp-append-version="true">
+<link rel="icon" href="/logo.svg"><script defer src="/store.js" asp-append-version="true"></script>
+</head>
+<body id="home" class="@(path=="/"?"home":"")">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 6 0 12 6 18 0 26 5 21 12Z"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 7H20L21 22H3ZM8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.5"/><path d="M3 22a9 8 0 0 1 18 0"/></symbol>
+</svg>
+<header>
+<a href="/#home" aria-label="ВНЕ"><img src="/word.svg" width="65" height="40" alt="ВНЕ"></a>
+<nav>
+@foreach(var link in new[]{("/#home","Главная"),("/#catalog","Одежда"),("/#faq","FAQ"),("/#contacts","Контакты")})
+{<a href="@link.Item1">@link.Item2</a>}
+</nav>
+<div class="tools">
+
+<a aria-label="Избранное" href="/favorites"><svg><use href="#heart"/></svg></a>
+<a aria-label="Кабинет" href="/account"><svg><use href="#user"/></svg></a>
+<a aria-label="Корзина" href="/bag"><svg><use href="#bag"/></svg>@if(count>0){<sup>@count</sup>}</a>
+</div>
+</header>
+<main>
+@if(TempData["Notice"] is string message){<p class="notice" role="status">@message</p>}
+@RenderBody()
+</main>
+</body></html>

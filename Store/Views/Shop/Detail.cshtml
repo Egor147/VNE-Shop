@@ -1,0 +1,33 @@
+@model Product
+@{ ViewData["Title"]=Model.Title; }
+<div class="product panel">
+<partial name="_Like" model="Model"/>
+<div class="gallery">
+<img id="photo" src="@Model.Photos[0]" alt="@Model.Title">
+<div class="thumbs">
+@for(int i=0;i<Model.Photos.Length;i++){
+<button aria-label="Фотография @(i+1)" aria-pressed="@(i==0?"true":"false")"><img src="@Model.Photos[i]" alt=""></button>}
+</div></div>
+<section>
+<a class="small" href="/#catalog">← Одежда</a>
+<h1>@Model.Title</h1>
+<p>@Model.Description</p>
+<div class="price">@Money(Model.Cost) @if(Model.Discount>0){<del>@Money(Model.Price)</del>}</div>
+<form id="sizes" action="/bag" asp-antiforgery="true" method="post">
+<input type="hidden" name="id" value="@Model.Id">
+<div class="choices" role="group" aria-label="Размер">
+@foreach(var size in Model.Sizes){
+<label><input required type="radio" name="size" value="@size" disabled="@(Model.Stock(size)==0)"><span>@size</span></label>}
+</div>
+@if(Model.Sizes.Any(s=>Model.Stock(s)>0)){<button name="delta" value="1">В корзину</button>}else{<b>Нет в наличии</b>}
+</form>
+@if(!string.IsNullOrEmpty(Model.Care)){
+<button class="link" id="care">Рекомендации по уходу за товаром →</button>
+<dialog><form method="dialog"><button aria-label="Закрыть">×</button></form>
+<h2>Рекомендации по уходу за товаром</h2>
+<div class="care">
+@foreach(var line in Model.Care.Split('\n',StringSplitOptions.RemoveEmptyEntries)){
+<div><partial name="_CareIcon" model="line"/>@line</div>}
+</div></dialog>}
+<p class="spec">Состав — @Model.Composition<br>Страна производства — @Model.Country</p>
+</section></div>

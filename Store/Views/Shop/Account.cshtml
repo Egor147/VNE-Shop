@@ -1,0 +1,12 @@
+@model List<Order>
+@{ViewData["Title"]="Личный кабинет"; Member member=ViewBag.Member;}
+<h1>@member.Name</h1>
+<section class="narrow panel">
+<div class="actions">@member.Email
+@if(member.Admin){<a href="/admin">Управление магазином</a>}
+<form method="post" action="/logout" asp-antiforgery="true"><button>Выйти</button></form></div>
+<h2>Мои заказы</h2>
+@if(!Model.Any()){<a href="/#catalog">Перейти к коллекции →</a>}
+@foreach(var order in Model){
+<p><a href="/order/@order.Id">№@order.Number · @order.Created.ToString("dd.MM.yyyy") · @Money(order.Total) · @order.Label →</a></p>}
+</section>

@@ -1,0 +1,71 @@
+@model Product
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Новый товар" : "Редактирование товара";
+}
+<section class="workspace">
+    <a href="/admin">← Товары</a>
+    <div class="admin-heading"><h1>@ViewData["Title"]</h1></div>
+    <form class="editor" action="/admin/product" asp-antiforgery="true" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="Id" value="@Model.Id">
+        <input type="hidden" name="Version" value="@Model.Version">
+        <div class="editor-column">
+            <section class="panel stack">
+                <h2>Фотографии</h2>
+                <p>Первое фото станет обложкой. Стрелками можно менять порядок.</p>
+                <label class="upload-zone">Добавить фотографии
+                    <input type="file" name="Uploads" multiple accept="image/jpeg,image/png,image/webp">
+                    <small>JPEG, PNG, WebP · до 12 фото, 8 МБ каждое и 24 МБ за загрузку</small>
+                </label>
+                <p role="status" id="photo-status"></p>
+                <div class="photo-list">
+                    @foreach (var key in Model.PhotoKeys)
+                    {
+                        <div class="photo-tile">
+                            <input type="hidden" name="Order" value="@key">
+                            <img src="@Product.PhotoUrl(key)" alt="Фото товара">
+                        </div>
+                    }
+                </div>
+            </section>
+            <section class="panel stack">
+                <h2>Размеры и остатки</h2>
+                <p>Укажите свободный остаток без резервов. Ноль означает, что размер временно недоступен.</p>
+                <div class="stock-fields">
+                    @foreach (var level in Model.Inventory)
+                    {
+                        <div class="stock-field">
+                            <label>Размер<input name="Labels" value="@level.Size" maxlength="16" required></label>
+                            <label>Остаток, шт.<input name="Quantities" type="number" min="0" max="99999" value="@level.Quantity" required></label>
+                            <button type="button" class="light remove-size" aria-label="Убрать размер">×</button>
+                        </div>
+                    }
+                </div>
+                <button class="light" type="button" id="add-size">＋ Добавить размер</button>
+            </section>
+        </div>
+        <div class="editor-column">
+            <section class="panel stack">
+                <h2>Карточка товара</h2>
+                <label>Название<input name="Title" value="@Model.Title" required maxlength="100"></label>
+                <label>Описание<textarea name="Description" rows="3" maxlength="4000">@Model.Description</textarea></label>
+                <div class="price-fields">
+                    <label>Цена, ₽<input type="number" min="1" max="1000000" name="Price" value="@(Model.Id == 0 ? null : Model.Price)" required></label>
+                    <label>Скидка, %<input type="number" name="Discount" min="0" max="95" value="@Model.Discount" required></label>
+                </div>
+                <div class="price-preview">Цена на сайте <output id="sale-price">@Money(Model.Cost)</output></div>
+            </section>
+            <section class="panel stack">
+                <h2>Характеристики</h2>
+                <label>Состав<input name="Composition" value="@Model.Composition" maxlength="500"></label>
+                <label>Страна производства<input name="Country" value="@Model.Country" maxlength="100"></label>
+                <label>Уход, по пункту в строке<textarea name="Care" rows="5" maxlength="2000">@Model.Care</textarea></label>
+            </section>
+        </div>
+        <div class="editor-save panel">
+            <label><input type="checkbox" name="Active" checked="@Model.Active" value="true"> Показывать в каталоге</label>
+            <p id="save-error" role="alert" hidden></p>
+            <button type="submit">Сохранить товар</button>
+        </div>
+    </form>
+</section>
+<script src="/editor.js" asp-append-version="true" defer></script>
